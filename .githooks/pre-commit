@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Bump @version in staged *.user.js files whose code changed but whose @version did not.
+
+Tampermonkey only installs an update when @version goes up, so without this a pushed
+change would never reach the other computers. 1.3 -> 1.4, 1.0.0 -> 1.0.1.
+Enable once per clone:  git config core.hooksPath .githooks
+"""
+import re
+import subprocess
+import sys
+
+VER = re.compile(rb'^(//\s*@version\s+)(\S+)', re.M)
+
+
+def git(*args):
+    return subprocess.run(['git', *args], capture_output=True)
+
+
+def version(src):
+    m = VER.search(src)
+    return m.group(2) if m else None
+
+
+def bump(v):
+    parts = v.split(b'.')
+    for i in range(len(parts) - 1, -1, -1):
+        if parts[i].isdigit():
+            parts[i] = str(int(parts[i]) + 1).encode()
+            return b'.'.join(parts)
+    return v + b'.1'
+
+
+staged = git('diff', '--cached', '--name-only', '--diff-filter=M', '-z').stdout.split(b'\0')
+for path in (p.decode() for p in staged if p.endswith(b'.user.js')):
+    new = git('show', f':{path}').stdout
+    old = git('show', f'HEAD:{path}')
+    if old.returncode != 0:
+        continue
+    old = old.stdout
+    if new == old or version(new) is None or version(new) != version(old):
+        continue                      # unchanged, no version line, or already bumped by hand
+    with open(path, 'rb') as fh:
+        if fh.read() != new:
+            sys.exit(f'{path}: has unstaged changes too – stage the whole file or bump @version yourself.')
+    nv = bump(version(new))
+    with open(path, 'wb') as fh:
+        fh.write(VER.sub(lambda m: m.group(1) + nv, new, count=1))
+    git('add', path)
+    print(f'{path}: @version {version(new).decode()} -> {nv.decode()}')
