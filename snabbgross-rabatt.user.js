@@ -1,7 +1,10 @@
 // ==UserScript==
 // @name         Snabbgross Club - rabatt i procent
 // @namespace    local.snabbgross.discount
-// @version      1.3
+// @version      1.4
+// @updateURL    https://raw.githubusercontent.com/ottomatical/userscripts/main/snabbgross-rabatt.user.js
+// @downloadURL  https://raw.githubusercontent.com/ottomatical/userscripts/main/snabbgross-rabatt.user.js
+// @homepageURL  https://github.com/ottomatical/userscripts
 // @description  Laddar alla produkter och visar rabatt i procent (jämfört med ord.pris) på varje produkt. Knapp för att sortera efter rabatt. Jämför med lokala butiker.
 // @match        https://www.snabbgrossclub.se/*
 // @grant        GM_xmlhttpRequest

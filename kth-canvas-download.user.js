@@ -1,7 +1,10 @@
 // ==UserScript==
 // @name         KTH Canvas – download files
 // @namespace    kth-canvas-dl
-// @version      1.0.0
+// @version      1.0.1
+// @updateURL    https://raw.githubusercontent.com/ottomatical/userscripts/main/kth-canvas-download.user.js
+// @downloadURL  https://raw.githubusercontent.com/ottomatical/userscripts/main/kth-canvas-download.user.js
+// @homepageURL  https://github.com/ottomatical/userscripts
 // @description  Download the files of a KTH Canvas course (or just the current page) as one ZIP or as separate files.
 // @match        https://canvas.kth.se/courses/*
 // @run-at       document-idle
